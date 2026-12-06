@@ -375,16 +375,20 @@ func _begin_wake_sequence() -> void:
 	if _ended:
 		return
 
-	var has_door_window_access := await _wait_for_door_window_access()
-	if not has_door_window_access:
-		return
-
+	# preSouthhall yürüyüşü kapı/rezervasyon durumundan bağımsız olarak her zaman yapılır;
+	# aksi halde kapı önceden kırıkken rezervasyon bekleyen yol erken dönebiliyor ve
+	# canavar preSouthhall aşamasını atlıyordu.
 	await _walk_to_room_with_signal("preSouthhall", STANDING_POSE, Difficulties.time(Difficulties.OUZ, &"office_approach_walk_seconds"))
 	if _ended:
 		return
 	await get_tree().create_timer(Difficulties.time(Difficulties.OUZ, &"door_window_pre_wait_seconds")).timeout
 	if _ended:
 		return
+
+	var has_door_window_access := await _wait_for_door_window_access()
+	if _ended or not has_door_window_access:
+		return
+
 	await _walk_to_room("preDoorWindow", STANDING_POSE, Difficulties.time(Difficulties.OUZ, &"office_approach_walk_seconds"))
 	if _ended:
 		return
