@@ -99,6 +99,8 @@ var _held_custom_night_delta: int = 0
 var _custom_night_button_held: bool = false
 var _custom_night_mouse_hold_detected: bool = false
 var _custom_night_hovered_buttons: Array[TextureButton] = []
+var _debug_unlock_seq: Array[int] = []
+const _DEBUG_UNLOCK_SEQ: Array[int] = [KEY_C, KEY_N]
 
 
 func _ready() -> void:
@@ -877,6 +879,7 @@ func _process(delta: float) -> void:
 		else:
 			_custom_night_portrait_alpha_elapsed = 0.0
 		return
+
 	var target := 100.0
 
 	if not _load_done:
@@ -900,6 +903,32 @@ func _process(delta: float) -> void:
 		set_process(false)
 		_finish()
 
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _loading:
+		return
+	if event is not InputEventKey:
+		return
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+	if key_event.keycode != KEY_C and key_event.keycode != KEY_N:
+		return
+	if custom_night_page.visible or settings_page.visible:
+		return
+	_debug_unlock_seq.append(key_event.keycode)
+	if _debug_unlock_seq.size() > _DEBUG_UNLOCK_SEQ.size():
+		_debug_unlock_seq.remove_at(0)
+	if _debug_unlock_seq == _DEBUG_UNLOCK_SEQ:
+		_debug_unlock_seq.clear()
+		_unlock_custom_night_debug()
+
+
+func _unlock_custom_night_debug() -> void:
+	if not GameSettings.custom_night_unlocked:
+		GameSettings.unlock_custom_night()
+	custom_night_button.visible = true
+	_refresh_menu_texts()
 
 func _finish() -> void:
 	await get_tree().create_timer(finish_delay).timeout

@@ -91,10 +91,22 @@ var debug_mode: bool = false
 func _ready() -> void:
 	var world := get_tree().root
 	_ouz = world.find_child("Ouz", true, false) as Node3D
+	
+	# --- GÜNCELLENEN KISIM: Yeni kopya için AnimationPlayer arama ---
+	_animation = world.find_child("AnimationPlayerOuz", true, false) as AnimationPlayer
+	if not _animation:
+		# Eğer eski isimle bulunamazsa, yeni eklenen "Melih_" altındaki AnimationPlayer'ı ara
+		var melih_node = world.find_child("Melih_", true, false)
+		if melih_node:
+			_animation = melih_node.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		# Eğer "Melih_" yoksa sahnedeki ilk AnimationPlayer'ı al (son çare)
+		if not _animation:
+			_animation = world.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	# ------------------------------------------------------------------
+	
 	_spots = world.find_child("OuzSpots", true, false) as Node3D
 	_monster_spots = world.find_child("MonsterSpots", true, false) as Node3D
 	_door = world.find_child("DoorSystem", true, false) as DoorSystem
-	_animation = world.find_child("AnimationPlayerOuz", true, false) as AnimationPlayer
 	_music_box = world.find_child("MusicBox", true, false) as AudioStreamPlayer3D
 	_music_box_2 = world.find_child("MusicBox2", true, false) as AudioStreamPlayer3D
 	_music_box_late = world.find_child("MusicBoxLate", true, false) as AudioStreamPlayer3D
@@ -113,7 +125,7 @@ func _ready() -> void:
 		_jumpscare_sound = world.find_child("JumpscareSound", true, false) as AudioStreamPlayer3D
 	_hide_controller = world.find_child("HideHitbox", true, false) as HideController
 	if not _ouz or not _spots or not _animation or not _music_box or not _music_box_late or not _camera_ui:
-		push_error("OuzAI: Ouz, OuzSpots, AnimationPlayerOuz, MusicBox/MusicBoxLate veya CameraSystemUI eksik.")
+		push_error("OuzAI: Ouz, OuzSpots, AnimationPlayerOuz (veya Melih_ altındaki AnimationPlayer), MusicBox/MusicBoxLate veya CameraSystemUI eksik.")
 		set_process(false)
 		return
 	_setup_world_environment()
@@ -375,9 +387,6 @@ func _begin_wake_sequence() -> void:
 	if _ended:
 		return
 
-	# preSouthhall yürüyüşü kapı/rezervasyon durumundan bağımsız olarak her zaman yapılır;
-	# aksi halde kapı önceden kırıkken rezervasyon bekleyen yol erken dönebiliyor ve
-	# canavar preSouthhall aşamasını atlıyordu.
 	await _walk_to_room_with_signal("preSouthhall", STANDING_POSE, Difficulties.time(Difficulties.OUZ, &"office_approach_walk_seconds"))
 	if _ended:
 		return

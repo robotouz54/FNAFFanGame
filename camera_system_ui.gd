@@ -1179,15 +1179,12 @@ func _force_layout() -> void:
 	_layout_pending_label()
 
 	scanline.custom_minimum_size = Vector2(0.0, scanline_height)
-	scanline.size.y = scanline_height
 	scanline.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 
 	_thin_scanline.custom_minimum_size = Vector2(0.0, thin_scanline_height)
-	_thin_scanline.size.y = thin_scanline_height
 	_thin_scanline.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 
 	_third_scanline.custom_minimum_size = Vector2(0.0, third_scanline_height)
-	_third_scanline.size.y = third_scanline_height
 	_third_scanline.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 
 	_setup_buttons()

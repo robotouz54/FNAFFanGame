@@ -220,14 +220,18 @@ func _place_disabled_ouz(ouz_model: Node3D, scene_root: Node) -> void:
 	if not animation:
 		push_warning("MonsterAI: disabled Ouz AnimationPlayerOuz was not found.")
 		return
-	if animation.has_animation("RESET"):
-		animation.play("RESET", 0.0)
+	var reset_name := _resolve_animation_name(animation, "RESET")
+	if not reset_name.is_empty():
+		animation.play(reset_name, 0.0)
 		animation.advance(0.0)
-	if animation.has_animation("pose_listening_commonroom"):
-		animation.play("pose_listening_commonroom", 0.0)
-		animation.advance(0.0)
-	else:
+	var listening_name := _resolve_animation_name(animation, "pose_listening_commonroom")
+	if listening_name.is_empty():
+		listening_name = _resolve_animation_name(animation, "Idle")
+	if listening_name.is_empty():
 		push_warning("MonsterAI: Ouz listening animation was not found.")
+	else:
+		animation.play(listening_name, 0.0)
+		animation.advance(0.0)
 
 
 func _find_nodes() -> bool:
@@ -962,6 +966,9 @@ func _first_knock_at_door() -> void:
 
 func _kick() -> void:
 	_set_ouz_charge_drain_multiplier(MAYINMELIH_INSIDE_CHARGE_DRAIN_MULTIPLIER)
+	var kick_spot := _spot("Spot_DoorKick")
+	if kick_spot and _monster:
+		_monster.global_position = kick_spot.global_position
 	_set_pose("pose_kick")
 	_play_sound(_break_sound)
 	if _cam_system:
@@ -1270,8 +1277,9 @@ func _jumpscare_effect() -> void:
 func _jumpscare_poses() -> Array[String]:
 	var result: Array[String] = []
 	for p in ["pose_jumpscare", "pose_jumpscare_a", "pose_jumpscare_b", "pose_jumpscare_c"]:
-		if _anim.has_animation(p):
-			result.append(p)
+		var resolved := _resolve_animation_name(_anim, p)
+		if not resolved.is_empty():
+			result.append(resolved)
 	return result
 
 
@@ -1365,14 +1373,32 @@ func _walk_to_transform(
 func _set_pose(pose: String) -> void:
 	if _anim == null:
 		return
-	if _anim.has_animation("RESET"):
-		_anim.play("RESET", 0.0)
+	var reset_name := _resolve_animation_name(_anim, "RESET")
+	if not reset_name.is_empty():
+		_anim.play(reset_name, 0.0)
 		_anim.advance(0.0)
-	if _anim.has_animation(pose):
-		_anim.play(pose, 0.0)
-		_anim.advance(0.0)
-	else:
-		push_warning("MonsterAI: '%s' animasyonu bulunamadı." % pose)
+	var target := _resolve_animation_name(_anim, pose)
+	if target.is_empty():
+		for fallback in ["pose_stand_general", "pose_stand", "Idle"]:
+			target = _resolve_animation_name(_anim, fallback)
+			if not target.is_empty():
+				break
+	if target.is_empty():
+		return
+	_anim.play(target, 0.0)
+	_anim.advance(0.0)
+
+
+func _resolve_animation_name(animation: AnimationPlayer, anim_name: String) -> String:
+	if animation == null or anim_name.is_empty():
+		return ""
+	if animation.has_animation(anim_name):
+		return anim_name
+	for candidate: StringName in animation.get_animation_list():
+		var candidate_name := String(candidate)
+		if candidate_name.to_lower().ends_with("/" + anim_name.to_lower()):
+			return candidate_name
+	return ""
 
 
 func _play_sound(player: AudioStreamPlayer3D) -> void:

@@ -3,7 +3,7 @@ extends CharacterBody3D
 
 const DEBUG_CODE: Array[Key] = [KEY_D, KEY_E, KEY_B, KEY_U, KEY_G]
 
-@export var debug_walker_enabled: bool = false
+@export var debug_walker_enabled: bool = true
 
 @export_group("Hareket")
 @export var walk_speed: float = 5.5
