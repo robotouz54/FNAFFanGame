@@ -21,6 +21,10 @@ logs/
 # ==================================================================
 # Export and build output
 # ==================================================================
+
+# Export presets (may contain signing credentials; keep out of the repo)
+export_presets.cfg
+
 /build/
 /builds/
 /export/
