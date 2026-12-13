@@ -76,6 +76,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if event.keycode == KEY_F:
 			_toggle_flashlight()
+		if event.keycode == KEY_TAB:
+			_toggle_mouse_capture()
+			return
 
 	if not _debug_mode:
 		return
@@ -200,6 +203,14 @@ func _exit_debug_mode() -> void:
 	if player_audio_listener:
 		player_audio_listener.make_current()
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+
+## Debug modunda tab tuşu ile fare kilidi açılıp kapanır.
+func _toggle_mouse_capture() -> void:
+	if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	else:
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
 func _toggle_flashlight() -> void:

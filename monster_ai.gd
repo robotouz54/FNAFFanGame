@@ -7,8 +7,15 @@ const MAYINMELIH_INSIDE_CHARGE_DRAIN_MULTIPLIER: float = 0.05
 const LEAVE_FEAR_HOLD_MIN: float = 3.0
 const LEAVE_FEAR_HOLD_MAX: float = 6.0
 const LEAVE_FEAR_FADE_OUT_TIME: float = 1.2
+## Spotlar arası yürüyüş süresinin çarpanı (1.0 = mevcut hız, 2.0 = iki kat yavaş).
+const WALK_DURATION_MULTIPLIER: float = 2.0
+## Yürüyüş animasyonunun hız geçiş süresi (saniye).
+const WALK_ANIMATION_FADE_SECONDS: float = 0.3
 
 enum State { SLEEP, ROAM, DOOR, INSIDE, JUMPSCARE, DONE }
+
+## Yürüyüş hız geçişi (Tween) tamamlandığında veya iptal edildiğinde yayınlanır.
+signal _walk_speed_fade_finished()
 
 const CAM_ROOMS: PackedStringArray = [
 	"fireescape", "storage", "northhall", "janitorcloset", "backstage",
@@ -36,6 +43,10 @@ const LINKS: Dictionary = {
 @export_group("Rota")
 @export var door_rooms: PackedStringArray = ["westhall", "southhall"]
 @export var roam_pose: String = "pose_stand"
+## Yürüme sırasında oynatılan poz. Döngüde (loop) oynaması bekleniyor.
+# Her karakterin kendi yürüyüş kütüphanesi var. Melih kütüphanesinde OmniLight3D2
+# izleri yoktur, boylece AnimationMixer çözülemeyen iz uyarısı vermez.
+@export var walk_pose: String = "pose_zombie_walk_melih"
 @export var symmetric_links: bool = true
 @export_range(0.0, 1.0) var door_bias: float = 0.7
 @export_range(0.0, 1.0) var forward_bias: float = 0.7
@@ -80,6 +91,9 @@ var _dist: Dictionary = {}
 var _monster: Node3D
 var _monster_scale: Vector3 = Vector3.ONE
 var _anim: AnimationPlayer
+var _walk_speed_tween: Tween
+var _walk_speed_fade_waiting: bool = false
+var _walk_animation_slowed: bool = false
 var _door: DoorSystem
 var _door_window_owner: Node
 var _hide: HideController
@@ -561,6 +575,7 @@ func _on_night_over() -> void:
 	release_door_window(self)
 	_stop_all_ambient_loops_immediately()
 	_state = State.DONE
+	_reset_animation_speed()
 
 
 func set_mayinmelih_difficulty_level(level: int) -> void:
@@ -1187,6 +1202,7 @@ func _jumpscare(spot_name: String) -> void:
 	_set_ouz_charge_drain_multiplier(1.0)
 	_stop_all_ambient_loops_immediately()
 	_state = State.JUMPSCARE
+	_reset_animation_speed()
 	release_door_window(self)
 	_busy = true
 	_lure_room = ""
@@ -1338,13 +1354,15 @@ func _walk_to_transform(
 	var travel_direction := target_xf.origin - start_xf.origin
 	travel_direction.y = 0.0
 	if not travel_direction.is_zero_approx():
-		facing_basis = Basis.looking_at(travel_direction.normalized(), Vector3.UP)
+		# Modelin görsel önü +Z olduğu için (glTF/asset front) hedef yönü ters
+		# kullanılır: görsel yüz hedefe bakar, sırtı dönük yürümez.
+		facing_basis = Basis.looking_at(-travel_direction.normalized(), Vector3.UP)
 	var start_basis := start_xf.basis.orthonormalized()
-	_set_pose(roam_pose)
+	_begin_walk_animation()
 	if play_walk_sound:
 		_start_mayinwalks_fade_in()
 	var elapsed := 0.0
-	var travel_time := maxf(duration, 0.01)
+	var travel_time := maxf(duration, 0.01) * WALK_DURATION_MULTIPLIER
 	while elapsed < travel_time and _state != State.DONE and _state != State.JUMPSCARE:
 		await get_tree().process_frame
 		if _state == State.DONE or _state == State.JUMPSCARE:
@@ -1356,23 +1374,115 @@ func _walk_to_transform(
 		t = t * t * (3.0 - 2.0 * t)
 		var walking_xf := Transform3D.IDENTITY
 		walking_xf.origin = start_xf.origin.lerp(target_xf.origin, t)
-		var walking_basis := start_basis.slerp(facing_basis, t)
+		# İlk %20'de gövdeyi yürüyüş yönüne çevir, kalan boyunca hedefe
+		# bakışı koru; son %25'te hedefin kendi rotasyonuna yumuşakça dön.
+		var facing_turn := clampf(t / 0.2, 0.0, 1.0)
+		facing_turn = facing_turn * facing_turn * (3.0 - 2.0 * facing_turn)
+		var walking_basis := start_basis.slerp(facing_basis, facing_turn)
 		var arrival_turn := clampf((t - 0.75) / 0.25, 0.0, 1.0)
 		arrival_turn = arrival_turn * arrival_turn * (3.0 - 2.0 * arrival_turn)
 		walking_basis = walking_basis.slerp(arrival_basis, arrival_turn)
 		walking_xf.basis = walking_basis.scaled(_monster_scale)
 		_monster.global_transform = walking_xf
+		# Yavaşlama: son WALK_ANIMATION_FADE_SECONDS saniyede animasyon
+		# hızı 0'a iner; karakter durduğunda animasyon da tamamen durur.
+		if not _walk_animation_slowed and travel_time - elapsed <= WALK_ANIMATION_FADE_SECONDS:
+			_prepare_walk_animation_stop(travel_time - elapsed)
 	if play_walk_sound:
 		_stop_mayinwalks_fade_out()
-	if _state != State.DONE and _state != State.JUMPSCARE:
-		target_xf.basis = arrival_basis.scaled(_monster_scale)
-		_monster.global_transform = target_xf
-		_set_pose(final_pose)
+	if _state == State.DONE or _state == State.JUMPSCARE:
+		# Jumpscare/ölüm yürüyüşü kesti: animasyon hızını hemen normale al.
+		_reset_animation_speed()
+		return
+	target_xf.basis = arrival_basis.scaled(_monster_scale)
+	_monster.global_transform = target_xf
+	# Varış: yürüyüş animasyonunu 1.0 -> 0.0 arasında yavaşlat, bitince
+	# normal duruş pozuna dön (hız bu arada tekrar 1.0'a alınır).
+	await _finish_walk_animation()
+	if _state == State.DONE or _state == State.JUMPSCARE:
+		return
+	_play_rest_pose(final_pose)
+
+
+## Yürüyüşü başlatır: walk pozu oynatılır, ardından AnimationPlayer hızı
+## WALK_ANIMATION_FADE_SECONDS süresinde 0.0 -> 1.0 arasında yumuşakça
+## açılır. Tween karakterin hareketiyle paralel çalışır, burada beklenmez.
+func _begin_walk_animation() -> void:
+	_kill_walk_speed_tween()
+	_walk_animation_slowed = false
+	_play_walk_pose()
+	if _anim == null or not is_instance_valid(_anim):
+		return
+	_anim.speed_scale = 0.0
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_anim, "speed_scale", 1.0, WALK_ANIMATION_FADE_SECONDS)
+	_walk_speed_tween = tween
+
+
+## Yürüyüş animasyonunun hızını mevcut değerden 0.0'a indirir. Bu tween
+## karakterin durma anıyla aynı anda bittiği için animasyon da tam durur.
+func _prepare_walk_animation_stop(duration: float) -> void:
+	if _anim == null or not is_instance_valid(_anim):
+		return
+	_walk_animation_slowed = true
+	_kill_walk_speed_tween()
+	var from_speed := _anim.speed_scale
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_anim, "speed_scale", 0.0, maxf(duration, 0.01)).from(from_speed)
+	_walk_speed_tween = tween
+	_walk_speed_fade_waiting = true
+	tween.finished.connect(_on_walk_speed_fade_tween_finished)
+
+
+## Yürüyüş bittiğinde bekleyen yavaşlamayı tamamlar ve hızı 1.0'a geri alır.
+## Böylece sıradaki animasyonlar (duruş, jumpscare) donmuş halde kalmaz.
+func _finish_walk_animation() -> void:
+	if _anim == null or not is_instance_valid(_anim):
+		return
+	if not _walk_animation_slowed:
+		_prepare_walk_animation_stop(WALK_ANIMATION_FADE_SECONDS)
+	if _walk_speed_fade_waiting:
+		await _walk_speed_fade_finished
+	_walk_speed_fade_waiting = false
+	_kill_walk_speed_tween()
+	if _anim != null and is_instance_valid(_anim):
+		_anim.speed_scale = 1.0
+
+
+func _on_walk_speed_fade_tween_finished() -> void:
+	if not _walk_speed_fade_waiting:
+		return
+	_walk_speed_fade_waiting = false
+	_walk_speed_fade_finished.emit()
+
+
+## Bekleyen hız geçişini iptal eder ve bekleyen coroutine'i uyandırır; böylece
+## jumpscare/ölüm anında await sonsuza kadar asılı kalmaz.
+func _kill_walk_speed_tween() -> void:
+	if _walk_speed_tween != null and _walk_speed_tween.is_valid():
+		_walk_speed_tween.kill()
+	_walk_speed_tween = null
+	if _walk_speed_fade_waiting:
+		_walk_speed_fade_waiting = false
+		_walk_speed_fade_finished.emit()
+
+
+## Animasyon hızını her koşulda 1.0'a döndürür (jumpscare, ölüm, gece sonu).
+func _reset_animation_speed() -> void:
+	_kill_walk_speed_tween()
+	if _anim != null and is_instance_valid(_anim):
+		_anim.speed_scale = 1.0
 
 
 func _set_pose(pose: String) -> void:
 	if _anim == null:
 		return
+	# Duruş/jumpscare gibi pozlar asla donmuş hızla oynamasın.
+	_anim.speed_scale = 1.0
 	var reset_name := _resolve_animation_name(_anim, "RESET")
 	if not reset_name.is_empty():
 		_anim.play(reset_name, 0.0)
@@ -1387,6 +1497,31 @@ func _set_pose(pose: String) -> void:
 		return
 	_anim.play(target, 0.0)
 	_anim.advance(0.0)
+
+
+func _play_walk_pose() -> void:
+	if _anim == null:
+		return
+	var walk_name := _resolve_animation_name(_anim, walk_pose)
+	if walk_name.is_empty():
+		_set_pose(roam_pose)
+		return
+	_ensure_animation_loop(walk_name)
+	_set_pose(walk_name)
+
+
+func _play_rest_pose(final_pose: String) -> void:
+	_set_pose(final_pose if not final_pose.is_empty() else roam_pose)
+
+
+func _ensure_animation_loop(animation_name: String) -> void:
+	if _anim == null:
+		return
+	var animation := _anim.get_animation(animation_name)
+	if animation == null:
+		return
+	if animation.loop_mode == Animation.LOOP_NONE:
+		animation.loop_mode = Animation.LOOP_LINEAR
 
 
 func _resolve_animation_name(animation: AnimationPlayer, anim_name: String) -> String:

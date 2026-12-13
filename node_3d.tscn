@@ -6445,6 +6445,126 @@ tracks/16/keys = {
 "values": [true]
 }
 
+[sub_resource type="Animation" id="Animation_s7uix"]
+resource_name = "pose_zombie_walk_ouz"
+length = 2.0
+loop_mode = 1
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton3D:root")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 2, 1, 0, 0, 0)
+tracks/1/type = "position_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton3D:hips")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0.85, 0, 0.5, 1, 0, 0.868, 0, 1, 1, 0, 0.852, 0, 1.5, 1, 0, 0.868, 0, 2, 1, 0, 0.85, 0)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton3D:spine")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0.13048147, 0.025953002, -0.0034167778, 0.99110514, 1, 1, 0.23845248, -0.026171206, 0.00054819335, 0.97080135, 2, 1, 0.13048147, 0.025953002, -0.0034167778, 0.99110514)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton3D:chest")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, -0.043619387, 0, 0, 0.99904823, 1, 1, -0.043619387, 0, 0, 0.99904823, 2, 1, -0.043619387, 0, 0, 0.99904823)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton3D:head")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0.10744491, 0.0007705356, 0.011019269, 0.9941497, 1, 1, -0.03094359, 0.0043019755, 0.017761251, 0.99935406, 2, 1, 0.10744491, 0.0007705356, 0.011019269, 0.9941497)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Skeleton3D:upperarm_L")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0.019187467, 0.06792252, -0.60080683, 0.7962723, 1, 1, -0.05354391, -0.035121415, -0.61255306, 0.78783137, 2, 1, 0.019187467, 0.06792252, -0.60080683, 0.7962723)
+tracks/6/type = "rotation_3d"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Skeleton3D:upperarm_R")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, -0.16080515, 0.058303125, 0.56579083, 0.8066122, 1, 1, -0.07368141, -0.048926245, 0.5844299, 0.8066096, 2, 1, -0.16080515, 0.058303125, 0.56579083, 0.8066122)
+tracks/7/type = "rotation_3d"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Skeleton3D:forearm_L")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, 0, -0.104528464, 0, 0.9945219, 1, 1, 0, -0.104528464, 0, 0.9945219, 2, 1, 0, -0.104528464, 0, 0.9945219)
+tracks/8/type = "rotation_3d"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Skeleton3D:forearm_R")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, 0, -0.104528464, 0, 0.9945219, 1, 1, 0, -0.104528464, 0, 0.9945219, 2, 1, 0, -0.104528464, 0, 0.9945219)
+tracks/9/type = "rotation_3d"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Skeleton3D:thigh_L")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, -0.17364818, 0, 0, 0.9848078, 1, 1, 0.17364818, 0, 0, 0.9848077, 2, 1, -0.17364818, 0, 0, 0.9848078)
+tracks/10/type = "rotation_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Skeleton3D:thigh_R")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, 0.17364818, 0, 0, 0.9848078, 1, 1, -0.17364818, 0, 0, 0.9848077, 2, 1, 0.17364818, 0, 0, 0.9848078)
+tracks/11/type = "rotation_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Skeleton3D:shin_L")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, 0.06975646, 0, 0, 0.997564, 1, 1, 0.104528464, 0, 0, 0.9945219, 1.5, 1, 0.32556814, 0, 0, 0.94551855, 2, 1, 0.06975646, 0, 0, 0.997564)
+tracks/12/type = "rotation_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Skeleton3D:shin_R")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 0.104528464, 0, 0, 0.9945219, 0.5, 1, 0.32556814, 0, 0, 0.94551855, 1, 1, 0.06975646, 0, 0, 0.997564, 2, 1, 0.104528464, 0, 0, 0.9945219)
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Skeleton3D/BoneAttachment3D/OmniLight3D2:light_color")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(0, 0.80784315, 0.76862746, 1)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Skeleton3D/BoneAttachment3D/OmniLight3D2:visible")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_ouz_base"]
 _data = {
 &"Bow": SubResource("Animation_v5o2y_ouz"),
@@ -6461,7 +6581,8 @@ _data = {
 &"pose_jumpscare": SubResource("Animation_s7uix_ouz"),
 &"pose_kicking": SubResource("Animation_4hyfj_ouz"),
 &"pose_listening_commonroom": SubResource("Animation_8d0ks_ouz"),
-&"pose_stand_general": SubResource("Animation_x6a8j_ouz")
+&"pose_stand_general": SubResource("Animation_x6a8j_ouz"),
+&"pose_zombie_walk_ouz": SubResource("Animation_s7uix")
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_gvloe"]
@@ -9210,6 +9331,102 @@ tracks/14/keys = {
 "values": [ExtResource("29_1q667")]
 }
 
+[sub_resource type="Animation" id="Animation_wwdad"]
+resource_name = "pose_zombie_walk_melih"
+length = 2.0
+loop_mode = 1
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton3D:root")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 2, 1, 0, 0, 0)
+tracks/1/type = "position_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton3D:hips")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0.85, 0, 0.5, 1, 0, 0.868, 0, 1, 1, 0, 0.852, 0, 1.5, 1, 0, 0.868, 0, 2, 1, 0, 0.85, 0)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton3D:spine")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0.13048147, 0.025953002, -0.0034167778, 0.99110514, 1, 1, 0.23845248, -0.026171206, 0.00054819335, 0.97080135, 2, 1, 0.13048147, 0.025953002, -0.0034167778, 0.99110514)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton3D:chest")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, -0.043619387, 0, 0, 0.99904823, 1, 1, -0.043619387, 0, 0, 0.99904823, 2, 1, -0.043619387, 0, 0, 0.99904823)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton3D:head")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0.10744491, 0.0007705356, 0.011019269, 0.9941497, 1, 1, -0.03094359, 0.0043019755, 0.017761251, 0.99935406, 2, 1, 0.10744491, 0.0007705356, 0.011019269, 0.9941497)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Skeleton3D:upperarm_L")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0.019187467, 0.06792252, -0.60080683, 0.7962723, 1, 1, -0.05354391, -0.035121415, -0.61255306, 0.78783137, 2, 1, 0.019187467, 0.06792252, -0.60080683, 0.7962723)
+tracks/6/type = "rotation_3d"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Skeleton3D:upperarm_R")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, -0.16080515, 0.058303125, 0.56579083, 0.8066122, 1, 1, -0.07368141, -0.048926245, 0.5844299, 0.8066096, 2, 1, -0.16080515, 0.058303125, 0.56579083, 0.8066122)
+tracks/7/type = "rotation_3d"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Skeleton3D:forearm_L")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = PackedFloat32Array(0, 1, 0, -0.104528464, 0, 0.9945219, 1, 1, 0, -0.104528464, 0, 0.9945219, 2, 1, 0, -0.104528464, 0, 0.9945219)
+tracks/8/type = "rotation_3d"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Skeleton3D:forearm_R")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = PackedFloat32Array(0, 1, 0, -0.104528464, 0, 0.9945219, 1, 1, 0, -0.104528464, 0, 0.9945219, 2, 1, 0, -0.104528464, 0, 0.9945219)
+tracks/9/type = "rotation_3d"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Skeleton3D:thigh_L")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = PackedFloat32Array(0, 1, -0.17364818, 0, 0, 0.9848078, 1, 1, 0.17364818, 0, 0, 0.9848077, 2, 1, -0.17364818, 0, 0, 0.9848078)
+tracks/10/type = "rotation_3d"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Skeleton3D:thigh_R")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = PackedFloat32Array(0, 1, 0.17364818, 0, 0, 0.9848078, 1, 1, -0.17364818, 0, 0, 0.9848077, 2, 1, 0.17364818, 0, 0, 0.9848078)
+tracks/11/type = "rotation_3d"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Skeleton3D:shin_L")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = PackedFloat32Array(0, 1, 0.06975646, 0, 0, 0.997564, 1, 1, 0.104528464, 0, 0, 0.9945219, 1.5, 1, 0.32556814, 0, 0, 0.94551855, 2, 1, 0.06975646, 0, 0, 0.997564)
+tracks/12/type = "rotation_3d"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Skeleton3D:shin_R")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = PackedFloat32Array(0, 1, 0.104528464, 0, 0, 0.9945219, 0.5, 1, 0.32556814, 0, 0, 0.94551855, 1, 1, 0.06975646, 0, 0, 0.997564, 2, 1, 0.104528464, 0, 0, 0.9945219)
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_melih_base"]
 _data = {
 &"Bow": SubResource("Animation_v5o2y_melih"),
@@ -9229,7 +9446,8 @@ _data = {
 &"pose_knock_b": SubResource("Animation_8d0ks"),
 &"pose_sit": SubResource("Animation_8d0ks_melih"),
 &"pose_stand": SubResource("Animation_x6a8j_melih"),
-&"pose_window": SubResource("Animation_8kg7c")
+&"pose_window": SubResource("Animation_8kg7c"),
+&"pose_zombie_walk_melih": SubResource("Animation_wwdad")
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_m5u2i"]
@@ -10745,6 +10963,7 @@ material = SubResource("StandardMaterial3D_pb8dk")
 libraries/ = SubResource("AnimationLibrary_4i7mf")
 
 [node name="MonsterSpots" type="Node3D" parent="." unique_id=1684472817]
+visible = false
 
 [node name="Spot_fireescape" type="Marker3D" parent="MonsterSpots" unique_id=1147393700]
 transform = Transform3D(-0.7384404, 0, -0.67431873, 0, 1, 0, 0.67431873, 0, -0.7384404, -21.371, -0.45, 20.574)
@@ -10815,7 +11034,7 @@ transform = Transform3D(-0.9997681, 0, -0.021536084, 0, 1, 0, 0.021536084, 0, -0
 transform = Transform3D(-0.9998911, 0, -0.014757782, 0, 1, 0, 0.014757782, 0, -0.9998911, -2.325, -0.45, 5.961)
 
 [node name="Spot_preSouthhall" type="Marker3D" parent="MonsterSpots" unique_id=1381151183]
-transform = Transform3D(-0.6473571, 0, -0.76218677, 0, 1, 0, 0.76218677, 0, -0.6473571, 5.77, -0.45, 7.378)
+transform = Transform3D(-0.22076319, 0, -0.9753274, 0, 1, 0, 0.9753274, 0, -0.22076319, 5.77, -0.45, 7.378)
 
 [node name="Spot_Inside1" type="Marker3D" parent="MonsterSpots" unique_id=721410008]
 transform = Transform3D(-0.825017, 0, 0.56510806, 0, 1, 0, -0.56510806, 0, -0.825017, -2.813275, -0.45209223, 3.3038955)
@@ -10851,7 +11070,6 @@ transform = Transform3D(-0.07584997, 0, 0.99711925, 0, 1, 0, -0.99711925, 0, -0.
 transform = Transform3D(0.09121967, 0, -0.9958309, 0, 1, 0, 0.9958309, 0, 0.09121967, -2.2017503, -2.3613825, 1.0682799)
 
 [node name="OuzSpots" type="Node3D" parent="." unique_id=362712277]
-visible = false
 metadata/_edit_lock_ = true
 
 [node name="ouzSpot_fireescape" type="Marker3D" parent="OuzSpots" unique_id=1016889786]
@@ -10921,10 +11139,10 @@ transform = Transform3D(-0.9986955, 0, 0.05106239, 0, 1, 0, -0.05106239, 0, -0.9
 transform = Transform3D(-0.9989233, 0, 0.046392556, 0, 1, 0, -0.046392556, 0, -0.9989233, -2.325, -0.45, 5.961)
 
 [node name="ouzSpot_preSouthhall" type="Marker3D" parent="OuzSpots" unique_id=1784773126]
-transform = Transform3D(-0.019151395, 0, 0.9998166, 0, 1, 0, -0.9998166, 0, -0.019151395, 5.770134, 0, 7.3780565)
+transform = Transform3D(-0.21192782, 0, -0.9772853, 0, 1, 0, 0.9772853, 0, -0.21192782, 5.77, -0.45, 7.378)
 
 [node name="ouzSpot_preDoorWindow" type="Marker3D" parent="OuzSpots" unique_id=781435516]
-transform = Transform3D(-0.019151395, 0, 0.9998166, 0, 1, 0, -0.9998166, 0, -0.019151395, 0.17175007, 0, 9.163595)
+transform = Transform3D(-0.9544839, 0, -0.29826227, 0, 1, 0, 0.29826227, 0, -0.9544839, 0.172, -0.45, 9.164)
 
 [node name="ouzSpot_Inside1" type="Marker3D" parent="OuzSpots" unique_id=1381178220]
 transform = Transform3D(0.39591753, 0, 0.9182861, 0, 1, 0, -0.9182861, 0, 0.39591753, -1.9132252, 0, 3.9729795)
@@ -11570,7 +11788,7 @@ bones/0/name = "root"
 bones/0/parent = -1
 bones/0/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 bones/0/enabled = true
-bones/0/position = Vector3(0, 0, 0)
+bones/0/position = Vector3(0, -0.6788838, 0)
 bones/0/rotation = Quaternion(0, 0, 0, 1)
 bones/0/scale = Vector3(1, 1, 1)
 bones/1/name = "hips"
@@ -11586,7 +11804,7 @@ bones/2/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 bones/2/enabled = true
 bones/2/position = Vector3(0, 0.15, 0)
 bones/2/rotation = Quaternion(0.27187136, 1.14618016e-10, 1.1462065e-08, 0.9623336)
-bones/2/scale = Vector3(1, 0.99999994, 0.99999994)
+bones/2/scale = Vector3(1, 1, 1)
 bones/3/name = "chest"
 bones/3/parent = 2
 bones/3/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
@@ -11605,16 +11823,16 @@ bones/5/name = "head"
 bones/5/parent = 4
 bones/5/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 bones/5/enabled = true
-bones/5/position = Vector3(-2.639955e-09, 0.1499974, -1.0923971e-05)
+bones/5/position = Vector3(9.1945515e-07, 0.14999779, -1.0169529e-05)
 bones/5/rotation = Quaternion(-0.014999437, 0, 0, 0.9998875)
-bones/5/scale = Vector3(1, 0.99999994, 0.99999994)
+bones/5/scale = Vector3(0.9999999, 1.0000005, 1)
 bones/6/name = "upperarm_L"
 bones/6/parent = 3
 bones/6/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.2, 0)
 bones/6/enabled = true
-bones/6/position = Vector3(0.120000355, 0.1999997, -1.7889762e-06)
+bones/6/position = Vector3(0.12000044, 0.19999887, -4.495487e-06)
 bones/6/rotation = Quaternion(-0.6684832, -0.430357, -0.2897035, 0.5329118)
-bones/6/scale = Vector3(1.0000005, 1.0000004, 1.0000002)
+bones/6/scale = Vector3(1.0000011, 1.0000007, 1.0000011)
 bones/7/name = "forearm_L"
 bones/7/parent = 6
 bones/7/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 0, 0)
@@ -11633,9 +11851,9 @@ bones/9/name = "upperarm_R"
 bones/9/parent = 3
 bones/9/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.2, 0)
 bones/9/enabled = true
-bones/9/position = Vector3(-0.11999894, 0.1999997, -1.7889762e-06)
+bones/9/position = Vector3(-0.119998805, 0.19999908, -3.3045872e-06)
 bones/9/rotation = Quaternion(-0.5360052, 0.51648384, 0.22529209, 0.6286385)
-bones/9/scale = Vector3(1.0000002, 1.0000002, 1.0000001)
+bones/9/scale = Vector3(1.0000006, 1.0000002, 1)
 bones/10/name = "forearm_R"
 bones/10/parent = 9
 bones/10/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 0, 0)
@@ -11694,7 +11912,7 @@ bones/17/rotation = Quaternion(0, 0, 0, 1)
 bones/17/scale = Vector3(1, 1, 1)
 
 [node name="BoneAttachment3D" type="BoneAttachment3D" parent="MayinMelih/Skeleton3D" unique_id=49499664]
-transform = Transform3D(1, -6.9910557e-09, 5.626696e-10, 6.99106e-09, 0.987127, -0.1599366, 5.6270233e-10, 0.1599366, 0.987127, -5.9981775e-09, 1.5567026, 0.19711684)
+transform = Transform3D(0.9999999, -6.991061e-09, 5.62669e-10, 6.9910584e-09, 0.9871276, -0.15993665, 5.627016e-10, 0.15993673, 0.9871271, 9.1609695e-07, 0.87781906, 0.19711769)
 bone_name = "head"
 bone_idx = 5
 
