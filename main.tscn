@@ -33,6 +33,7 @@ grow_vertical = 2
 stretch = true
 stretch_shrink = 3
 script = ExtResource("7_motion_blur")
+intensity = 0.1
 
 [node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1114570575]
 handle_input_locally = false

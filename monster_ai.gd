@@ -1221,13 +1221,22 @@ func _jumpscare(spot_name: String) -> void:
 		_call_cam_method(_jumpscare_camera, "set_frozen", [true])
 		_call_cam_method(_jumpscare_camera, "shake", [jumpscare_shake * 0.5, jumpscare_time])
 
-	var target_spot := _spot(spot_name)
-	if target_spot:
-		_place_at(target_spot, "pose_jumpscare")
-	else:
-		_set_pose("pose_jumpscare")
+	var cutscene_mgr := get_tree().get_first_node_in_group("jumpscare_cutscene_manager") as JumpscareCutsceneManager
+	var context := JumpscareCutsceneManager.resolve_context(false, was_watching_cameras)
+	var use_custom_cutscene := cutscene_mgr != null and cutscene_mgr.has_cutscene("monster", context)
+
+	if not use_custom_cutscene:
+		var target_spot := _spot(spot_name)
+		if target_spot:
+			_place_at(target_spot, "pose_jumpscare")
+		else:
+			_set_pose("pose_jumpscare")
 	_play_sound(_scare_sound)
-	await _jumpscare_effect()
+	var played_cutscene := false
+	if use_custom_cutscene:
+		played_cutscene = await cutscene_mgr.play_cutscene("monster", context, _player_cam as Camera3D)
+	if not played_cutscene:
+		await _jumpscare_effect()
 
 	if _game:
 		_game.trigger_game_over()
