@@ -12,7 +12,7 @@ const AWAKE_POSE := "pose_awake_commonroom"
 const STANDING_POSE := "pose_stand_general"
 # Her karakterin kendi yÃ¼rÃ¼yÃ¼ÅŸ kÃ¼tÃ¼phanesi var (Melih tarafÄ±: pose_zombie_walk_melih).
 const WALKING_POSE := "pose_zombie_walk_ouz"
-## Spotlar arasÄ± yÃ¼rÃ¼yÃ¼ÅŸ sÃ¼resinin Ã§arpanÄ± (1.0 = mevcut hÄ±z, 2.0 = iki kat yavaÅŸ).
+## Spotlar arası yürüyüş süresinin çarpanı (2.0 = iki kat yavaş/uzun süreli yürüyüş).
 const WALK_DURATION_MULTIPLIER: float = 2.0
 ## YÃ¼rÃ¼yÃ¼ÅŸ animasyonunun hÄ±z geÃ§iÅŸ sÃ¼resi (saniye).
 const WALK_ANIMATION_FADE_SECONDS: float = 0.3
@@ -48,6 +48,21 @@ signal _walk_speed_fade_finished()
 @export_group("Attack Timing")
 @export_range(0.02, 2.0, 0.02) var camera_approach_walk_seconds: float = 0.08
 @export_range(0.02, 1.0, 0.01) var door_break_dash_seconds: float = 0.12
+
+# ---------------------------------------------------------------------------
+# KAPI / TEKME ANIMASYONU BEKLEMELERI (saniye)
+# -1  -> Difficulties.gd'deki zorluk degerini kullan (MEVCUT COOLDOWN BOZULMAZ)
+# 0+  -> Yazdigin sayiyi sabit bekleme olarak kullan (zorluk seviyesine bakmaz)
+# Ornek: kick_display_seconds = 0.8 -> tekme pozu 0.8 sn gorunur.
+# ---------------------------------------------------------------------------
+@export_range(-1.0, 30.0, 0.05) var door_window_pre_wait_seconds: float = -1.0
+@export_range(-1.0, 30.0, 0.05) var broken_door_wait_min_seconds: float = -1.0
+@export_range(-1.0, 30.0, 0.05) var broken_door_wait_max_seconds: float = -1.0
+@export_range(-1.0, 10.0, 0.05) var kick_delay_min_seconds: float = -1.0
+@export_range(-1.0, 10.0, 0.05) var kick_delay_max_seconds: float = -1.0
+@export_range(-1.0, 5.0, 0.05) var kick_display_seconds: float = -1.0
+@export_range(-1.0, 10.0, 0.05) var post_break_jumpscare_min_seconds: float = -1.0
+@export_range(-1.0, 10.0, 0.05) var post_break_jumpscare_max_seconds: float = -1.0
 
 var _ouz: Node3D
 var _animation: AnimationPlayer
@@ -192,11 +207,6 @@ func _ready() -> void:
 
 
 func _run_startup_reset_sequence() -> void:
-	await get_tree().create_timer(0.1).timeout
-	if _ended:
-		return
-	if _animation and is_instance_valid(_animation) and _animation.has_animation("Ouz/RESET"):
-		_animation.play("Ouz/RESET")
 	await get_tree().create_timer(0.1).timeout
 	if _ended:
 		return
@@ -417,7 +427,7 @@ func _begin_wake_sequence() -> void:
 	await _walk_to_room_with_signal("preSouthhall", STANDING_POSE, Difficulties.time(Difficulties.OUZ, &"office_approach_walk_seconds"))
 	if _ended:
 		return
-	await get_tree().create_timer(Difficulties.time(Difficulties.OUZ, &"door_window_pre_wait_seconds")).timeout
+	await get_tree().create_timer(_attack_time(door_window_pre_wait_seconds, &"door_window_pre_wait_seconds")).timeout
 	if _ended:
 		return
 
@@ -433,40 +443,41 @@ func _begin_wake_sequence() -> void:
 		return
 
 	var door_already_broken := _door != null and is_instance_valid(_door) and _door.is_broken
+	var was_watching_cameras := _camera_ui != null and _camera_ui.is_open()
+
 	if door_already_broken:
-		var broken_wait := Difficulties.random_time(Difficulties.OUZ, &"broken_door_wait_min", &"broken_door_wait_max")
+		var broken_wait := _attack_random_time(broken_door_wait_min_seconds, &"broken_door_wait_min", broken_door_wait_max_seconds, &"broken_door_wait_max")
 		if broken_wait > 0.0:
 			await get_tree().create_timer(broken_wait).timeout
 		if _ended:
 			return
+	elif was_watching_cameras:
+		# Oyuncu kameralara bakarken geldiyse erken kapı kırmayı atla, doğrudan jumpscare ile kapıyı kır
+		pass
 	else:
-		var kick_delay := Difficulties.random_time(Difficulties.OUZ, &"door_window_kick_delay_min", &"door_window_kick_delay_max")
+		var kick_delay := _attack_random_time(kick_delay_min_seconds, &"door_window_kick_delay_min", kick_delay_max_seconds, &"door_window_kick_delay_max")
 		if kick_delay > 0.0:
 			await get_tree().create_timer(kick_delay).timeout
 		if _ended:
 			return
 
 		_lock_and_exit_camera_on_kick()
-		_set_pose(KICKING_POSE)
+		_play_animation_clip(KICKING_POSE)
 		_break_door_stage3()
 		_shake_camera_on_door_kick(0.7, 0.6)
 
-		await get_tree().create_timer(Difficulties.time(Difficulties.OUZ, &"kick_pose_display_seconds")).timeout
+		await get_tree().create_timer(_attack_time(kick_display_seconds, &"kick_pose_display_seconds")).timeout
 		if _ended:
 			return
 
 		_set_pose(STANDING_POSE)
-		var stand_wait := Difficulties.random_time(Difficulties.OUZ, &"post_break_jumpscare_delay_min", &"post_break_jumpscare_delay_max")
+		var stand_wait := _attack_random_time(post_break_jumpscare_min_seconds, &"post_break_jumpscare_delay_min", post_break_jumpscare_max_seconds, &"post_break_jumpscare_delay_max")
 		if stand_wait > 0.0:
 			await get_tree().create_timer(stand_wait).timeout
 		if _ended:
 			return
 
 	_sequence_running = false
-	_set_pose(JUMPSCARE_POSE)
-	await _walk_to_camera_xz_in_jumpscare_pose(0.08)
-	if _ended:
-		return
 	await _start_jumpscare(door_already_broken)
 
 
@@ -674,6 +685,27 @@ func _release_door_window() -> void:
 		coordinator.call("release_door_window", self)
 
 
+## -1 ise zorluk seviyesindeki degeri, diger durumlarda override degerini dondurur.
+func _attack_time(override: float, difficulty_key: StringName) -> float:
+	if override >= 0.0:
+		return override
+	return Difficulties.time(Difficulties.OUZ, difficulty_key)
+
+
+## Iki override da -1 ise Difficulties.random_time kullanilir (ayni sonuc korunur).
+func _attack_random_time(
+	min_override: float,
+	min_key: StringName,
+	max_override: float,
+	max_key: StringName
+) -> float:
+	if min_override < 0.0 and max_override < 0.0:
+		return Difficulties.random_time(Difficulties.OUZ, min_key, max_key)
+	var minimum := _attack_time(min_override, min_key)
+	var maximum := _attack_time(max_override, max_key)
+	return randf_range(minf(minimum, maximum), maxf(minimum, maximum))
+
+
 func _wait_commonroom_pose_change() -> void:
 	await get_tree().create_timer(Difficulties.random_time(Difficulties.OUZ, &"commonroom_pose_wait_min", &"commonroom_pose_wait_max")).timeout
 
@@ -836,6 +868,19 @@ func _walk_to_room_with_signal(room_name: String, pose_name: String, duration: f
 		await _walk_to_marker(spot, room_name, pose_name, duration)
 
 
+## Tek seferlik animasyon karelerini 0. frame'de dondurmadan oynatir.
+## Poz degistirme amaciyla _set_pose() kullanilir; hareketli animasyonlar icin bunu kullan.
+func _play_animation_clip(pose_name: String) -> void:
+	if not _animation or not is_instance_valid(_animation):
+		return
+	_animation.speed_scale = 1.0
+	var resolved_name := _resolve_pose_animation_name(pose_name)
+	if resolved_name.is_empty():
+		_set_pose(pose_name)
+		return
+	_animation.play(resolved_name, 0.0, 1.0, false)
+
+
 func _set_pose(pose_name: String, warn_on_missing: bool = true) -> void:
 	if not _animation or not is_instance_valid(_animation):
 		return
@@ -866,7 +911,7 @@ func _begin_walk_animation() -> void:
 	var tween := create_tween()
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(_animation, "speed_scale", 1.0, WALK_ANIMATION_FADE_SECONDS)
+	tween.tween_property(_animation, "speed_scale", 2.0, WALK_ANIMATION_FADE_SECONDS)
 	_walk_speed_tween = tween
 
 
@@ -899,7 +944,7 @@ func _finish_walk_animation() -> void:
 	_walk_speed_fade_waiting = false
 	_kill_walk_speed_tween()
 	if _animation != null and is_instance_valid(_animation):
-		_animation.speed_scale = 1.0
+		_animation.speed_scale = 2.0
 
 
 func _on_walk_speed_fade_tween_finished() -> void:
@@ -924,7 +969,7 @@ func _kill_walk_speed_tween() -> void:
 func _reset_animation_speed() -> void:
 	_kill_walk_speed_tween()
 	if _animation != null and is_instance_valid(_animation):
-		_animation.speed_scale = 1.0
+		_animation.speed_scale = 2.0
 
 
 func _play_walk_pose() -> void:
@@ -1102,6 +1147,11 @@ func _start_jumpscare(door_was_already_broken: bool = false) -> void:
 		if scare_controller:
 			scare_controller.set_frozen(true)
 			scare_controller.shake(jumpscare_shake * 0.5, jumpscare_time)
+	if not door_was_already_broken and was_watching_cameras:
+		_play_animation_clip(KICKING_POSE)
+		_break_door_stage3()
+		_shake_camera_on_door_kick(0.8, 0.7)
+
 	if not use_custom_cutscene:
 		_set_pose(JUMPSCARE_POSE)
 	if _jumpscare_sound and is_instance_valid(_jumpscare_sound):

@@ -59,6 +59,19 @@ const LINKS: Dictionary = {
 @export_group("Kapı Saldırısı")
 @export var knocks_before_kick: int = 2
 
+# ---------------------------------------------------------------------------
+# KAPI ANIMASYONU BEKLEMELERI (saniye)
+# -1  -> Difficulties.gd'deki zorluk degerini kullan (MEVCUT COOLDOWN BOZULMAZ)
+# 0+  -> Yazdigin sayiyi sabit bekleme olarak kullan (zorluk seviyesine bakmaz)
+# Ornek: knock_windup_seconds = 0.4  -> yumruk oncesi hazirlik 0.4 sn olur.
+# ---------------------------------------------------------------------------
+@export_range(-1.0, 30.0, 0.05) var door_peek_seconds: float = -1.0
+@export_range(-1.0, 10.0, 0.05) var knock_gap_seconds: float = -1.0
+@export_range(-1.0, 5.0, 0.05) var knock_windup_seconds: float = -1.0
+@export_range(-1.0, 5.0, 0.05) var knock_recovery_seconds: float = -1.0
+@export_range(-1.0, 10.0, 0.05) var break_wait_seconds: float = -1.0
+@export_range(-1.0, 10.0, 0.05) var kick_to_jumpscare_seconds: float = -1.0
+
 @export_group("İçeride")
 @export_range(0.0, 1.0) var broken_door_hidden_kill_chance: float = 0.5
 @export var notice_delay_min: float = 2.0
@@ -605,6 +618,19 @@ func _wait(seconds: float) -> void:
 	await get_tree().create_timer(maxf(seconds, 0.01)).timeout
 
 
+## -1 ise zorluk seviyesindeki degeri, diger durumlarda override degerini dondurur.
+func _door_time(override: float, difficulty_key: StringName) -> float:
+	if override >= 0.0:
+		return override
+	return Difficulties.time(Difficulties.MAYINMELIH, difficulty_key)
+
+
+## Vuruslar arasi bekleme. Mevcut 0.8-1.2x rastgeleligi korur.
+func _random_knock_gap() -> float:
+	var base_gap := _door_time(knock_gap_seconds, &"knock_gap")
+	return randf_range(base_gap * 0.8, base_gap * 1.2)
+
+
 func try_reserve_door_window(requester: Node) -> bool:
 	if requester == null or not is_instance_valid(requester):
 		return false
@@ -825,7 +851,7 @@ func _door_sequence() -> void:
 		await _broken_door_window_sequence()
 		return
 
-	await _wait(Difficulties.time(Difficulties.MAYINMELIH, &"peek_time"))
+	await _wait(_door_time(door_peek_seconds, &"peek_time"))
 	if not _alive():
 		return
 
@@ -839,26 +865,26 @@ func _door_sequence() -> void:
 	if knocks_before_kick > 0:
 		await _first_knock_at_door()
 	for hit_number in range(2, knocks_before_kick + 1):
-		await _wait(randf_range(Difficulties.time(Difficulties.MAYINMELIH, &"knock_gap") * 0.8, Difficulties.time(Difficulties.MAYINMELIH, &"knock_gap") * 1.2))
+		await _wait(_random_knock_gap())
 		if not _alive():
 			return
 		await _knock(hit_number)
 		if not _alive():
 			return
-	await _wait(Difficulties.time(Difficulties.MAYINMELIH, &"knock_gap"))
+	await _wait(_door_time(knock_gap_seconds, &"knock_gap"))
 	if not _alive():
 		return
 	await _kick()
 	if not _alive():
 		return
 	if _hide and not _hide.is_concealed():
-		await _wait(Difficulties.time(Difficulties.MAYINMELIH, &"unhidden_kick_jumpscare_delay"))
+		await _wait(_door_time(kick_to_jumpscare_seconds, &"unhidden_kick_jumpscare_delay"))
 		if not _alive():
 			return
 		if _hide and not _hide.is_concealed():
 			_jumpscare("Spot_JumpscareOffice")
 			return
-	await _wait(Difficulties.time(Difficulties.MAYINMELIH, &"break_wait"))
+	await _wait(_door_time(break_wait_seconds, &"break_wait"))
 	if not _alive():
 		return
 
@@ -941,11 +967,11 @@ func _wait_signal_or_timeout(sig: Signal, timer: SceneTreeTimer) -> void:
 
 
 func _knock(hit_number: int) -> void:
-	_set_pose("pose_knock_a")
-	await _wait(Difficulties.time(Difficulties.MAYINMELIH, &"knock_pose_change_time"))
+	_play_animation_clip("pose_knock_a")
+	await _wait(_door_time(knock_windup_seconds, &"knock_pose_change_time"))
 	if not _alive():
 		return
-	_set_pose("pose_knock_b")
+	_play_animation_clip("pose_knock_b")
 	var knock_player := _first_knock_sound if hit_number == 1 else _knock_sound
 	if knock_player:
 		knock_player.global_position = _knock_sound.global_position if _knock_sound else _monster.global_position
@@ -954,7 +980,7 @@ func _knock(hit_number: int) -> void:
 		_door.hit(hit_number)
 	if _player_cam:
 		_call_cam_method(_player_cam, "shake", [0.22, 0.35])
-	await _wait(Difficulties.time(Difficulties.MAYINMELIH, &"knock_pose_recovery_time"))
+	await _wait(_door_time(knock_recovery_seconds, &"knock_pose_recovery_time"))
 	if not _alive():
 		return
 	_set_pose("pose_knock_a")
@@ -962,7 +988,7 @@ func _knock(hit_number: int) -> void:
 
 func _first_knock_at_door() -> void:
 	_set_ouz_charge_drain_multiplier(MAYINMELIH_INSIDE_CHARGE_DRAIN_MULTIPLIER)
-	_set_pose("pose_knock_b")
+	_play_animation_clip("pose_knock_b")
 	_start_heartbeats_fade_in()
 	if _first_knock_sound:
 		_first_knock_sound.global_position = _knock_sound.global_position if _knock_sound else _monster.global_position
@@ -974,7 +1000,7 @@ func _first_knock_at_door() -> void:
 		_door.hit(1)
 	if _player_cam:
 		_call_cam_method(_player_cam, "shake", [0.22, 0.35])
-	await _wait(Difficulties.time(Difficulties.MAYINMELIH, &"knock_pose_recovery_time"))
+	await _wait(_door_time(knock_recovery_seconds, &"knock_pose_recovery_time"))
 	if _alive():
 		_set_pose("pose_knock_a")
 
@@ -984,7 +1010,7 @@ func _kick() -> void:
 	var kick_spot := _spot("Spot_DoorKick")
 	if kick_spot and _monster:
 		_monster.global_position = kick_spot.global_position
-	_set_pose("pose_kick")
+	_play_animation_clip("pose_kick")
 	_play_sound(_break_sound)
 	if _cam_system:
 		_cam_system.play_office_static()
@@ -1078,13 +1104,8 @@ func _patrol_inside_while_hidden() -> void:
 func _chase_unhidden_player() -> void:
 	if not _alive() or _state != State.INSIDE:
 		return
-	var chase_transform := _monster.global_transform
-	if _player_cam:
-		var player_position := _player_cam.global_position
-		chase_transform.origin = Vector3(player_position.x, _monster.global_position.y, player_position.z)
-	await _walk_to_transform(chase_transform, Difficulties.time(Difficulties.MAYINMELIH, &"hidden_chase_walk_time"), roam_pose)
-	if _alive() and _state == State.INSIDE:
-		_jumpscare("Spot_JumpscareDesk")
+	# Jumpscare anında oyuncuya yürümek yok: doğrudan cutscene/jumpscare'e geç.
+	_jumpscare("Spot_JumpscareDesk")
 
 
 func _leave() -> void:
@@ -1222,17 +1243,21 @@ func _jumpscare(spot_name: String) -> void:
 		_call_cam_method(_jumpscare_camera, "shake", [jumpscare_shake * 0.5, jumpscare_time])
 
 	var cutscene_mgr := get_tree().get_first_node_in_group("jumpscare_cutscene_manager") as JumpscareCutsceneManager
-	var context := JumpscareCutsceneManager.resolve_context(false, was_watching_cameras)
+	var player_hidden := _hide != null and _hide.is_concealed()
+	var context := JumpscareCutsceneManager.resolve_context(player_hidden, was_watching_cameras)
 	var use_custom_cutscene := cutscene_mgr != null and cutscene_mgr.has_cutscene("monster", context)
 
+	var played_cutscene := false
 	if not use_custom_cutscene:
 		var target_spot := _spot(spot_name)
 		if target_spot:
 			_place_at(target_spot, "pose_jumpscare")
 		else:
 			_set_pose("pose_jumpscare")
+	# Ses cutscene/efekt başladığı anda çalsın (Ouz ile aynı zamanlama).
+	if _scare_sound and is_instance_valid(_scare_sound):
+		_scare_sound.global_position = _monster.global_position
 	_play_sound(_scare_sound)
-	var played_cutscene := false
 	if use_custom_cutscene:
 		played_cutscene = await cutscene_mgr.play_cutscene("monster", context, _player_cam as Camera3D)
 	if not played_cutscene:
@@ -1282,7 +1307,8 @@ func _jumpscare_effect() -> void:
 		if _jumpscare_camera != _player_cam:
 			_jumpscare_camera.h_offset = base_h_offset + randf_range(-offset_shake, offset_shake)
 			_jumpscare_camera.v_offset = base_v_offset + randf_range(-offset_shake, offset_shake)
-		_monster.global_position = start_pos.lerp(target_pos, jumpscare_lunge * k)
+		# Jumpscare anında karakter oyuncuya yürümemeli; cutscene/poz sabit kalır.
+		_monster.global_position = start_pos
 
 		if poses.size() > 1:
 			pose_timer += dt
@@ -1506,6 +1532,19 @@ func _set_pose(pose: String) -> void:
 		return
 	_anim.play(target, 0.0)
 	_anim.advance(0.0)
+
+
+## Tek seferlik animasyon karelerini 0. frame'de dondurmadan oynatir.
+## Poz degistirme amaciyla _set_pose() kullanilir; hareketli animasyonlar icin bunu kullan.
+func _play_animation_clip(pose: String) -> void:
+	if _anim == null or not is_instance_valid(_anim):
+		return
+	_anim.speed_scale = 1.0
+	var target := _resolve_animation_name(_anim, pose)
+	if target.is_empty():
+		_set_pose(pose)
+		return
+	_anim.play(target, 0.0, 1.0, false)
 
 
 func _play_walk_pose() -> void:
