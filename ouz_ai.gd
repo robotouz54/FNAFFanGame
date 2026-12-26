@@ -424,9 +424,29 @@ func _begin_wake_sequence() -> void:
 	if _ended:
 		return
 
+	# --- preSouthhall ZORUNLU GEÇİŞ ---
+	var pre_southhall_spot := _get_walk_marker("preSouthhall")
+	var pre_door_spot := _get_walk_marker("preDoorWindow")
+	if not pre_southhall_spot:
+		push_error("OuzAI: preSouthhall marker'ı bulunamadı! southhall -> preDoorWindow atlaması engellendi.")
+		_sequence_running = false
+		return
+	if pre_door_spot and pre_southhall_spot.global_position.distance_to(pre_door_spot.global_position) < 0.1:
+		push_error("OuzAI: preSouthhall ve preDoorWindow aynı konumda! Akış durduruldu.")
+		_sequence_running = false
+		return
+
 	await _walk_to_room_with_signal("preSouthhall", STANDING_POSE, Difficulties.time(Difficulties.OUZ, &"office_approach_walk_seconds"))
 	if _ended:
 		return
+
+	# Konum doğrulaması: gerçekten preSouthhall'a ulaştı mı?
+	if _ouz.global_position.distance_to(pre_southhall_spot.global_position) > 0.5:
+		push_error("OuzAI: preSouthhall'a ulaşılamadı, mevcut konum: %s" % str(_ouz.global_position))
+		_sequence_running = false
+		return
+	# ---------------------------------
+
 	await get_tree().create_timer(_attack_time(door_window_pre_wait_seconds, &"door_window_pre_wait_seconds")).timeout
 	if _ended:
 		return
@@ -452,7 +472,6 @@ func _begin_wake_sequence() -> void:
 		if _ended:
 			return
 	elif was_watching_cameras:
-		# Oyuncu kameralara bakarken geldiyse erken kapı kırmayı atla, doğrudan jumpscare ile kapıyı kır
 		pass
 	else:
 		var kick_delay := _attack_random_time(kick_delay_min_seconds, &"door_window_kick_delay_min", kick_delay_max_seconds, &"door_window_kick_delay_max")
