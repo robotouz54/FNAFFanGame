@@ -1240,6 +1240,13 @@ func _jumpscare(spot_name: String) -> void:
 	_activate_jumpscare_camera()
 	if _jumpscare_camera:
 		_call_cam_method(_jumpscare_camera, "set_frozen", [true])
+
+	# Jumpscare animasyonundan hemen önce: RESET'e al, 1 frame bekle, sonra jumpscare pozuna geç.
+	# (Kamera shake/effect jumpscare anında tetiklenir, RESET anında değil.)
+	_reset_pose_for_jumpscare()
+	await get_tree().process_frame
+
+	if _jumpscare_camera:
 		_call_cam_method(_jumpscare_camera, "shake", [jumpscare_shake * 0.5, jumpscare_time])
 
 	var cutscene_mgr := get_tree().get_first_node_in_group("jumpscare_cutscene_manager") as JumpscareCutsceneManager
@@ -1251,9 +1258,10 @@ func _jumpscare(spot_name: String) -> void:
 	if not use_custom_cutscene:
 		var target_spot := _spot(spot_name)
 		if target_spot:
-			_place_at(target_spot, "pose_jumpscare")
-		else:
-			_set_pose("pose_jumpscare")
+			var xf := target_spot.global_transform
+			xf.basis = xf.basis.orthonormalized().scaled(_monster_scale)
+			_monster.global_transform = xf
+		_set_pose("pose_jumpscare", false)
 	# Ses cutscene/efekt başladığı anda çalsın (Ouz ile aynı zamanlama).
 	if _scare_sound and is_instance_valid(_scare_sound):
 		_scare_sound.global_position = _monster.global_position
@@ -1261,6 +1269,9 @@ func _jumpscare(spot_name: String) -> void:
 	if use_custom_cutscene:
 		played_cutscene = await cutscene_mgr.play_cutscene("monster", context, _player_cam as Camera3D)
 	if not played_cutscene:
+		if use_custom_cutscene:
+			# Custom cutscene yoksa/başarısızsa fallback öncesi jumpscare pozunu uygula.
+			_set_pose("pose_jumpscare", false)
 		await _jumpscare_effect()
 
 	if _game:
@@ -1513,15 +1524,28 @@ func _reset_animation_speed() -> void:
 		_anim.speed_scale = 1.0
 
 
-func _set_pose(pose: String) -> void:
+## Jumpscare öncesi iskeleti RESET pozuna döndürür (tek frame).
+func _reset_pose_for_jumpscare() -> void:
+	if _anim == null or not is_instance_valid(_anim):
+		return
+	_anim.speed_scale = 1.0
+	var reset_name := _resolve_animation_name(_anim, "RESET")
+	if reset_name.is_empty():
+		return
+	_anim.play(reset_name, 0.0)
+	_anim.advance(0.0)
+
+
+func _set_pose(pose: String, do_reset: bool = true) -> void:
 	if _anim == null:
 		return
 	# Duruş/jumpscare gibi pozlar asla donmuş hızla oynamasın.
 	_anim.speed_scale = 1.0
-	var reset_name := _resolve_animation_name(_anim, "RESET")
-	if not reset_name.is_empty():
-		_anim.play(reset_name, 0.0)
-		_anim.advance(0.0)
+	if do_reset:
+		var reset_name := _resolve_animation_name(_anim, "RESET")
+		if not reset_name.is_empty():
+			_anim.play(reset_name, 0.0)
+			_anim.advance(0.0)
 	var target := _resolve_animation_name(_anim, pose)
 	if target.is_empty():
 		for fallback in ["pose_stand_general", "pose_stand", "Idle"]:

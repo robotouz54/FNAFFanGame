@@ -900,7 +900,7 @@ func _play_animation_clip(pose_name: String) -> void:
 	_animation.play(resolved_name, 0.0, 1.0, false)
 
 
-func _set_pose(pose_name: String, warn_on_missing: bool = true) -> void:
+func _set_pose(pose_name: String, warn_on_missing: bool = true, do_reset: bool = true) -> void:
 	if not _animation or not is_instance_valid(_animation):
 		return
 	# DuruÅŸ/jumpscare gibi pozlar asla donmuÅŸ hÄ±zla oynamasÄ±n.
@@ -910,7 +910,7 @@ func _set_pose(pose_name: String, warn_on_missing: bool = true) -> void:
 		if warn_on_missing:
 			push_warning("OuzAI: AnimationPlayerOuz/%s animasyonu bulunamadÄ±." % pose_name)
 		return
-	if _animation.has_animation("RESET") and resolved_name != "RESET":
+	if do_reset and _animation.has_animation("RESET") and resolved_name != "RESET":
 		_animation.play("RESET", 0.0)
 		_animation.advance(0.0)
 	_animation.play(resolved_name, 0.0)
@@ -989,6 +989,16 @@ func _reset_animation_speed() -> void:
 	_kill_walk_speed_tween()
 	if _animation != null and is_instance_valid(_animation):
 		_animation.speed_scale = 2.0
+
+
+## Jumpscare öncesi iskeleti RESET pozuna döndürür (tek frame).
+func _reset_pose_for_jumpscare() -> void:
+	if _animation == null or not is_instance_valid(_animation):
+		return
+	_animation.speed_scale = 1.0
+	if _animation.has_animation("RESET"):
+		_animation.play("RESET", 0.0)
+		_animation.advance(0.0)
 
 
 func _play_walk_pose() -> void:
@@ -1137,7 +1147,8 @@ func _start_jumpscare(door_was_already_broken: bool = false) -> void:
 			_teleport_to(jumpscare_spot_name, JUMPSCARE_POSE)
 		else:
 			_room = jumpscare_spot_name
-	_set_pose(JUMPSCARE_POSE)
+	# Erken poz atamasını RESET'e çek (asıl jumpscare pozu aşağıda RESET+1 frame sonrası uygulanır).
+	_reset_pose_for_jumpscare()
 	_ended = true
 	_reset_animation_speed()
 	_release_door_window()
@@ -1165,14 +1176,22 @@ func _start_jumpscare(door_was_already_broken: bool = false) -> void:
 		var scare_controller := _jumpscare_camera as PlayerCamera
 		if scare_controller:
 			scare_controller.set_frozen(true)
-			scare_controller.shake(jumpscare_shake * 0.5, jumpscare_time)
+			# Shake, jumpscare pozu başladıktan sonra tetiklenecek.
 	if not door_was_already_broken and was_watching_cameras:
 		_play_animation_clip(KICKING_POSE)
 		_break_door_stage3()
 		_shake_camera_on_door_kick(0.8, 0.7)
 
+	# Jumpscare animasyonundan hemen önce: RESET -> 1 frame bekle -> jumpscare pozu.
+	_reset_pose_for_jumpscare()
+	await get_tree().process_frame
 	if not use_custom_cutscene:
-		_set_pose(JUMPSCARE_POSE)
+		_set_pose(JUMPSCARE_POSE, true, false)
+	# Kamera shake efekti RESET tamamlandıktan sonra başlasın.
+	if _jumpscare_camera and is_instance_valid(_jumpscare_camera):
+		var jumpscare_controller := _jumpscare_camera as PlayerCamera
+		if jumpscare_controller:
+			jumpscare_controller.shake(jumpscare_shake * 0.5, jumpscare_time)
 	if _jumpscare_sound and is_instance_valid(_jumpscare_sound):
 		if _jumpscare_sound is AudioStreamPlayer3D:
 			(_jumpscare_sound as AudioStreamPlayer3D).global_position = _ouz.global_position
