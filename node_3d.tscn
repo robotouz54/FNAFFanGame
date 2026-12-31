@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" uid="uid://cypiehhqpyqid" path="res://textures/Metal062C_1K-PNG_Displacement.png" id="5_i5arm"]
 [ext_resource type="Texture2D" uid="uid://c8ooxl4o565jw" path="res://textures/Plastic005_1K-JPG_Displacement.jpg" id="7_tereu"]
 [ext_resource type="Texture2D" uid="uid://cqgglosmrp7j4" path="res://textures/Metal056B_1K-JPG_Color.jpg" id="9_6iypd"]
+[ext_resource type="Texture2D" uid="uid://xc7hmsht4w3c" path="res://textures/vent.jpg" id="11_s7uix"]
+[ext_resource type="Texture2D" uid="uid://cick43cnwr847" path="res://textures/ventlid.jpg" id="12_4hyfj"]
 [ext_resource type="AudioStream" uid="uid://bisp7haqwka4h" path="res://audio/heartbeat.ogg" id="12_72tv7"]
 [ext_resource type="Script" uid="uid://b367r5sfsom3" path="res://debug_walker.gd" id="13_imku0"]
 [ext_resource type="Script" uid="uid://b7m3v04v2ma27" path="res://jumpscare_cutscene_manager.gd" id="13_jumpscare_mgr"]
@@ -163,6 +165,26 @@ albedo_color = Color(0.049669262, 0.049669262, 0.049669262, 0)
 albedo_color = Color(0.17997457, 0.17997457, 0.17997457, 0)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_noarx"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4hyfj"]
+albedo_color = Color(0.601223, 0.601223, 0.60122293, 1)
+albedo_texture = ExtResource("11_s7uix")
+uv1_scale = Vector3(0.205, 0.205, 0.205)
+uv1_offset = Vector3(-0.145, 0.585, 0.695)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8d0ks"]
+albedo_color = Color(0.38928655, 0.38928664, 0.38928658, 1)
+albedo_texture = ExtResource("5_i5arm")
+roughness = 0.8
+uv1_scale = Vector3(0.175, 0.175, 0.175)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8kg7c"]
+albedo_color = Color(0.85092396, 0.85092396, 0.85092396, 1)
+albedo_texture = ExtResource("12_4hyfj")
+roughness = 0.8
+uv1_scale = Vector3(1.005, 1.005, 1.005)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w7sca"]
 albedo_color = Color(0.96862745, 0.8901961, 0.101960786, 1)
@@ -12581,16 +12603,92 @@ lights = [NodePath("../laptop_yansima"), NodePath("../laptop_isik")]
 transform = Transform3D(1.4100009, -3.227635e-07, 8.940697e-08, 4.114279e-08, 1.3100001, -1.2613852e-07, -5.9604645e-07, 5.9109126e-09, 1.315, -5.8163533, 1.9242167, 0.969046)
 shape = SubResource("BoxShape3D_noarx")
 
+[node name="vents" type="CSGCombiner3D" parent="SecurityRoom" unique_id=1500147901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4972875, 2.2241817, -6.492295)
+
+[node name="vent" type="CSGBox3D" parent="SecurityRoom/vents" unique_id=279791882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0764978, -0.0025634766, -3.1125717)
+size = Vector3(0.044067383, 2.1638184, 6.1884327)
+material = SubResource("StandardMaterial3D_4hyfj")
+
+[node name="vent2" type="CSGBox3D" parent="SecurityRoom/vents" unique_id=1955512124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0661662, -0.0025634766, -3.1125717)
+size = Vector3(0.044067383, 2.1638184, 6.1884327)
+material = SubResource("StandardMaterial3D_4hyfj")
+
+[node name="vent5" type="CSGBox3D" parent="SecurityRoom/vents" unique_id=1049509707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0661662, -0.0025634766, -3.1125717)
+size = Vector3(0.044067383, 2.1638184, 6.1884327)
+material = SubResource("StandardMaterial3D_4hyfj")
+
+[node name="vent3" type="CSGBox3D" parent="SecurityRoom/vents" unique_id=5301794]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.003191948, -1.0974375, -3.1125717)
+size = Vector3(0.044067383, 2.1638184, 6.1884327)
+material = SubResource("StandardMaterial3D_4hyfj")
+
+[node name="vent4" type="CSGBox3D" parent="SecurityRoom/vents" unique_id=1636986863]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.003191948, 1.0703008, -3.1125717)
+size = Vector3(0.044067383, 2.1638184, 6.1884327)
+material = SubResource("StandardMaterial3D_4hyfj")
+
+[node name="ventcevre" type="CSGBox3D" parent="SecurityRoom/vents" unique_id=60456714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0683644, -0.009726405, -0.05184555)
+size = Vector3(0.15405273, 2.2146912, 0.16629028)
+material = SubResource("StandardMaterial3D_8d0ks")
+
+[node name="ventcevre2" type="CSGBox3D" parent="SecurityRoom/vents" unique_id=966679124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0241753, -0.009726405, -0.05184555)
+size = Vector3(0.15405273, 2.2146912, 0.16629028)
+material = SubResource("StandardMaterial3D_8d0ks")
+
+[node name="ventcevre3" type="CSGBox3D" parent="SecurityRoom/vents" unique_id=1585273905]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.023598194, 1.0213556, -0.05184555)
+size = Vector3(0.15405273, 2.0023422, 0.16629028)
+material = SubResource("StandardMaterial3D_8d0ks")
+
+[node name="ventcevre4" type="CSGBox3D" parent="SecurityRoom/vents" unique_id=1838133524]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.023598194, -1.0382899, -0.05184555)
+size = Vector3(0.15405273, 2.0023422, 0.16629028)
+material = SubResource("StandardMaterial3D_8d0ks")
+
+[node name="kapak" type="CSGCombiner3D" parent="SecurityRoom/vents" unique_id=2039455600]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.018748522, -0.010195732, -0.1409409)
+
+[node name="ventkapak" type="CSGBox3D" parent="SecurityRoom/vents/kapak" unique_id=1826010188]
+size = Vector3(1.9507141, 1.9110947, 0.16629028)
+material = SubResource("StandardMaterial3D_8kg7c")
+
+[node name="kapaktut" type="CSGBox3D" parent="SecurityRoom/vents/kapak" unique_id=465491649]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.21481562, -0.85937, 0.14832711)
+size = Vector3(0.03882599, 0.05736351, 0.13568878)
+material = SubResource("StandardMaterial3D_8kg7c")
+
+[node name="kapaktut2" type="CSGBox3D" parent="SecurityRoom/vents/kapak" unique_id=1910691564]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24346864, -0.85937, 0.14832711)
+size = Vector3(0.03882599, 0.05736351, 0.13568878)
+material = SubResource("StandardMaterial3D_8kg7c")
+
+[node name="kapaktut3" type="CSGBox3D" parent="SecurityRoom/vents/kapak" unique_id=737735124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012939453, -0.85937, 0.19061112)
+size = Vector3(0.46087837, 0.05736351, 0.051120758)
+material = SubResource("StandardMaterial3D_8kg7c")
+
 [node name="ODA" type="CSGBox3D" parent="SecurityRoom" unique_id=120181991]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1308546, 2.6806803, -3.00697)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.133111, 2.6789567, -3.0093827)
 flip_faces = true
 size = Vector3(9.592651, 5.4031982, 6.991211)
 material = SubResource("StandardMaterial3D_a0tk4")
+metadata/_edit_lock_ = true
 
 [node name="kapi_boslugu" type="CSGBox3D" parent="SecurityRoom/ODA" unique_id=1846737904]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.63717294, -0.29013062, 3.515173)
 operation = 2
 size = Vector3(2.130951, 4.681946, 0.06262207)
+
+[node name="vent_boslugu" type="CSGBox3D" parent="SecurityRoom/ODA" unique_id=1040652755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.63717294, -0.45288658, -3.4841106)
+operation = 2
+size = Vector3(2.130951, 2.1850777, 0.06262207)
 metadata/_edit_lock_ = true
 
 [node name="SpotLight3D" type="SpotLight3D" parent="SecurityRoom/ODA" unique_id=1293207359]
