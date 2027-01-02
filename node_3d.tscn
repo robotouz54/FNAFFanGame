@@ -12655,6 +12655,7 @@ material = SubResource("StandardMaterial3D_8d0ks")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.018748522, -0.010195732, -0.1409409)
 
 [node name="ventkapak" type="CSGBox3D" parent="SecurityRoom/vents/kapak" unique_id=1826010188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6780822, 0)
 size = Vector3(1.9507141, 1.9110947, 0.16629028)
 material = SubResource("StandardMaterial3D_8kg7c")
 

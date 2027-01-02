@@ -32,6 +32,29 @@ const MAP_LINE_3_ANCHOR: Vector2 = Vector2(0.35, 0.66)
 const MAP_LINE_4_ANCHOR: Vector2 = Vector2(0.35, 0.39)
 const MAP_LINE_5_ANCHOR: Vector2 = Vector2(0.52, 0.55)
 const MAP_LINE_6_ANCHOR: Vector2 = Vector2(0.59, 0.60)
+const VENT_SENSOR_DOT_COUNT: int = 18
+## 18 vent hareket sensÃ¶rÃ¼ noktasÄ±nÄ±n harita frame'ine gÃ¶re normalleÅŸtirilmiÅŸ (0..1) varsayÄ±lan konumlarÄ±.
+## (0, 0) haritanÄ±n sol Ã¼st kÃ¶ÅŸesi, (1, 1) saÄŸ alt kÃ¶ÅŸesidir.
+const VENT_SENSOR_DEFAULT_ANCHORS: Array[Vector2] = [
+	Vector2(0.14, 0.24),
+	Vector2(0.26, 0.24),
+	Vector2(0.14, 0.35),
+	Vector2(0.26, 0.35),
+	Vector2(0.14, 0.46),
+	Vector2(0.26, 0.46),
+	Vector2(0.53, 0.40),
+	Vector2(0.67, 0.28),
+	Vector2(0.80, 0.28),
+	Vector2(0.90, 0.28),
+	Vector2(0.67, 0.40),
+	Vector2(0.80, 0.40),
+	Vector2(0.90, 0.40),
+	Vector2(0.56, 0.52),
+	Vector2(0.52, 0.68),
+	Vector2(0.45, 0.81),
+	Vector2(0.58, 0.81),
+	Vector2(0.70, 0.81)
+]
 signal lure_requested(cam_index: int)
 signal music_change_requested
 signal opened
@@ -142,6 +165,32 @@ signal mobile_hide_exit_requested
 @export var line_5_length: float = 20.0
 @export var line_6_name: String = "MapLine6"
 @export var line_6_length: float = 20.0
+
+@export_group("Vent Sensör Noktaları")
+## Harita frame'ine göre 0..1 normalleştirilmiş konumlar: (0,0) sol üst, (1,1) sağ alt.
+## Inspector'da bu diziyi açıp X / Y değerlerini değiştirerek noktaları kolayca taşıyabilirsin.
+@export var vent_sensor_anchors: Array[Vector2] = VENT_SENSOR_DEFAULT_ANCHORS:
+	set(value):
+		vent_sensor_anchors = value
+		if is_node_ready():
+			_layout_vent_sensor_dots()
+@export var vent_sensors_enabled: bool = true:
+	set(value):
+		vent_sensors_enabled = value
+		if is_node_ready():
+			_layout_vent_sensor_dots()
+@export_range(4.0, 48.0, 0.5) var vent_dot_size: float = 15.0:
+	set(value):
+		vent_dot_size = maxf(value, 4.0)
+		if is_node_ready():
+			_layout_vent_sensor_dots()
+@export var vent_dot_color: Color = Color(0.95, 0.08, 0.14, 1.0)
+@export var vent_dot_active_color: Color = Color(1.0, 0.42, 0.52, 1.0)
+@export var vent_dot_border_color: Color = Color(0.35, 0.0, 0.04, 1.0)
+## Çift numaralar pembe, tek numaralar kırmızı-pembe tonunda yazılır.
+@export var vent_dot_number_pink_color: Color = Color(1.0, 0.50, 0.78, 1.0)
+@export var vent_dot_number_red_color: Color = Color(1.0, 0.28, 0.34, 1.0)
+@export var vent_dot_number_outline_color: Color = Color(0.14, 0.0, 0.02, 1.0)
 
 @export_group("Kamera Çeviri Anahtarları")
 @export var cam1_translation_key: String = "CAM_1_NAME"
@@ -265,6 +314,8 @@ var _map_line_anchors: Array[Vector2] = [
 	MAP_LINE_5_ANCHOR,
 	MAP_LINE_6_ANCHOR
 ]
+var _vent_sensor_dots: Array[Panel] = []
+var _vent_sensor_active: Array[bool] = []
 var _you_square_large: bool = true
 var _switching_cam: bool = false
 var _lost_signal_active: bool = false
@@ -394,6 +445,9 @@ func _ready() -> void:
 	_ensure_you_square()
 	_ensure_map_lines()
 	_ensure_pending_overlay()
+	_ensure_vent_sensor_dots()
+	if not get_viewport().size_changed.is_connected(_on_viewport_size_changed):
+		get_viewport().size_changed.connect(_on_viewport_size_changed)
 
 	snap_timer.wait_time = 1.0 / 12.0
 	snap_timer.one_shot = false
@@ -418,6 +472,7 @@ func _ready() -> void:
 	_setup_map_frame()
 	_order_pending_behind_hud()
 	_order_overlay_on_top()
+	_layout_vent_sensor_dots()
 	_layout_play_sound_button()
 
 	if _find_world_nodes():
@@ -641,6 +696,8 @@ func _on_mobile_exit_pressed() -> void:
 func _on_mobile_mode_changed(_enabled: bool) -> void:
 	_update_mobile_exit_button()
 	_update_mobile_cursor_visibility()
+	if is_node_ready():
+		call_deferred("_layout_vent_sensor_dots")
 
 
 func _update_mobile_cursor_visibility() -> void:
@@ -941,6 +998,125 @@ func _layout_map_lines() -> void:
 			num_lbl.offset_bottom = lbl_rect.end.y
 
 
+func set_vent_sensor_anchor(index: int, map_uv: Vector2) -> void:
+	if index < 0 or index >= VENT_SENSOR_DOT_COUNT:
+		return
+	while vent_sensor_anchors.size() < VENT_SENSOR_DOT_COUNT:
+		vent_sensor_anchors.append(VENT_SENSOR_DEFAULT_ANCHORS[vent_sensor_anchors.size()])
+	vent_sensor_anchors[index] = Vector2(clampf(map_uv.x, 0.0, 1.0), clampf(map_uv.y, 0.0, 1.0))
+	_layout_vent_sensor_dots()
+
+
+func set_vent_sensor_active(index: int, active: bool) -> void:
+	if index < 0 or index >= VENT_SENSOR_DOT_COUNT:
+		return
+	while _vent_sensor_active.size() < VENT_SENSOR_DOT_COUNT:
+		_vent_sensor_active.append(false)
+	_vent_sensor_active[index] = active
+	if index < _vent_sensor_dots.size() and _vent_sensor_dots[index] and is_instance_valid(_vent_sensor_dots[index]):
+		_style_vent_sensor_dot(_vent_sensor_dots[index], index)
+
+
+func set_vent_sensors_visible(enabled: bool) -> void:
+	vent_sensors_enabled = enabled
+
+
+func _ensure_vent_sensor_dots() -> void:
+	if not root_ctrl or not is_instance_valid(root_ctrl):
+		return
+	while vent_sensor_anchors.size() < VENT_SENSOR_DOT_COUNT:
+		vent_sensor_anchors.append(VENT_SENSOR_DEFAULT_ANCHORS[vent_sensor_anchors.size()])
+	while _vent_sensor_active.size() < VENT_SENSOR_DOT_COUNT:
+		_vent_sensor_active.append(false)
+	for i in range(VENT_SENSOR_DOT_COUNT):
+		var dot: Panel
+		if i < _vent_sensor_dots.size() and _vent_sensor_dots[i] and is_instance_valid(_vent_sensor_dots[i]):
+			dot = _vent_sensor_dots[i]
+		else:
+			dot = Panel.new()
+			dot.name = "VentSensorDot%d" % (i + 1)
+			dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var num_lbl := Label.new()
+			num_lbl.name = "Number"
+			num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			num_lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			dot.add_child(num_lbl)
+			root_ctrl.add_child(dot)
+			if i < _vent_sensor_dots.size():
+				_vent_sensor_dots[i] = dot
+			else:
+				_vent_sensor_dots.append(dot)
+		_style_vent_sensor_dot(dot, i)
+
+
+func _style_vent_sensor_dot(dot: Panel, index: int) -> void:
+	if not dot or not is_instance_valid(dot):
+		return
+	var hs := _get_hud_scale()
+	var active: bool = index < _vent_sensor_active.size() and _vent_sensor_active[index]
+	var num_lbl := dot.get_node_or_null("Number") as Label
+	if num_lbl:
+		num_lbl.text = str(index + 1)
+		num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		num_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if win95_font and is_instance_valid(win95_font):
+			num_lbl.add_theme_font_override("font", win95_font)
+		else:
+			num_lbl.remove_theme_font_override("font")
+		num_lbl.add_theme_font_size_override("font_size", maxi(int(round(8.0 * hs)), 7))
+		var number_color := Color(1.0, 1.0, 1.0, 1.0) if active else (vent_dot_number_pink_color if index % 2 == 0 else vent_dot_number_red_color)
+		num_lbl.add_theme_color_override("font_color", number_color)
+		num_lbl.add_theme_color_override("font_outline_color", vent_dot_number_outline_color)
+		num_lbl.add_theme_constant_override("outline_size", maxi(int(round(1.0 * hs)), 1))
+	var dot_px := maxf(vent_dot_size * _get_line_scale(), 10.0)
+	var border := maxi(int(round(1.2 * hs)), 1)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = vent_dot_active_color if active else vent_dot_color
+	sb.border_color = vent_dot_border_color
+	sb.border_width_left = border
+	sb.border_width_top = border
+	sb.border_width_right = border
+	sb.border_width_bottom = border
+	sb.set_corner_radius_all(int(round(dot_px * 0.5)))
+	dot.add_theme_stylebox_override("panel", sb)
+
+
+func _layout_vent_sensor_dots() -> void:
+	_ensure_vent_sensor_dots()
+	if not root_ctrl or not is_instance_valid(root_ctrl):
+		return
+	var map_rect: Rect2 = _get_map_rect_in_root()
+	var vp_rect := Rect2(Vector2.ZERO, _get_root_viewport_size())
+	var safe_bounds: Rect2 = map_rect.intersection(vp_rect)
+	if safe_bounds.size.x <= 1.0 or safe_bounds.size.y <= 1.0:
+		safe_bounds = vp_rect
+	var dot_px := maxf(vent_dot_size * _get_line_scale(), 10.0)
+	var dot_size := Vector2(dot_px, dot_px)
+	for i in range(_vent_sensor_dots.size()):
+		var dot: Panel = _vent_sensor_dots[i]
+		if not dot or not is_instance_valid(dot):
+			continue
+		_style_vent_sensor_dot(dot, i)
+		var uv: Vector2 = vent_sensor_anchors[i]
+		var center := Vector2(
+			map_rect.position.x + map_rect.size.x * uv.x,
+			map_rect.position.y + map_rect.size.y * uv.y
+		)
+		var clamped_rect := _clamp_rect_to_bounds(center - (dot_size * 0.5), dot_size, safe_bounds)
+		dot.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_KEEP_SIZE)
+		dot.offset_left = clamped_rect.position.x
+		dot.offset_top = clamped_rect.position.y
+		dot.offset_right = clamped_rect.end.x
+		dot.offset_bottom = clamped_rect.end.y
+		dot.visible = vent_sensors_enabled
+
+
+func _on_viewport_size_changed() -> void:
+	if is_node_ready() and auto_layout:
+		call_deferred("_force_layout")
+
+
 func _order_map_layer_stack() -> void:
 	if frame_rect and is_instance_valid(frame_rect) and frame_rect.get_parent() == root_ctrl:
 		frame_rect.z_index = 16
@@ -965,6 +1141,12 @@ func _order_map_layer_stack() -> void:
 			for num_lbl: Label in _map_line_labels:
 				if num_lbl and is_instance_valid(num_lbl) and num_lbl.get_parent() == root_ctrl and ctrl.get_index() <= num_lbl.get_index():
 					root_ctrl.move_child(ctrl, num_lbl.get_index() + 1)
+	for dot: Panel in _vent_sensor_dots:
+		if dot and is_instance_valid(dot) and dot.get_parent() == root_ctrl:
+			dot.z_index = 20
+			for ctrl: Control in front_of_lines:
+				if ctrl and is_instance_valid(ctrl) and ctrl.get_parent() == root_ctrl and dot.get_index() <= ctrl.get_index():
+					root_ctrl.move_child(dot, ctrl.get_index() + 1)
 
 
 func _layout_you_square() -> void:
@@ -990,6 +1172,9 @@ func _order_overlay_on_top() -> void:
 	for b: Button in _cam_buttons:
 		if b and is_instance_valid(b):
 			below_overlay.append(b)
+	for dot: Panel in _vent_sensor_dots:
+		if dot and is_instance_valid(dot):
+			below_overlay.append(dot)
 	for ctrl: Control in below_overlay:
 		if ctrl and is_instance_valid(ctrl) and ctrl.get_parent() == root_ctrl:
 			if ctrl.get_index() >= overlay.get_index():
@@ -1071,6 +1256,9 @@ func _order_pending_behind_hud() -> void:
 	for c: Control in [_btn_play_sound, _music_box_wind_button, _music_box_change_button]:
 		if c and is_instance_valid(c):
 			hud_nodes.append(c)
+	for dot: Panel in _vent_sensor_dots:
+		if dot and is_instance_valid(dot):
+			hud_nodes.append(dot)
 	var first_hud_idx: int = root_ctrl.get_child_count()
 	for hud_node: Control in hud_nodes:
 		if hud_node and hud_node.get_parent() == root_ctrl:
@@ -1190,6 +1378,7 @@ func _force_layout() -> void:
 	_setup_buttons()
 	_ensure_play_sound_button()
 	_ensure_music_box_controls()
+	_ensure_vent_sensor_dots()
 	_apply_win95_font()
 	_layout_pending_label()
 	_refresh_label()
@@ -1197,6 +1386,7 @@ func _force_layout() -> void:
 		_layout_ui()
 	_setup_map_frame()
 	_layout_map_lines()
+	_layout_vent_sensor_dots()
 	_order_pending_behind_hud()
 	_order_overlay_on_top()
 	_layout_play_sound_button()
@@ -1543,6 +1733,7 @@ func _layout_ui() -> void:
 		_place_control_on_map(_you_label, you_map_anchor, you_size)
 
 	_layout_you_square()
+	_layout_vent_sensor_dots()
 	_order_map_layer_stack()
 	_layout_pending_label()
 
